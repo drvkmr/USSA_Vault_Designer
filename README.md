@@ -23,6 +23,28 @@
 
 ---
 
+## How Vault Studio Compares to Existing Community Tools
+
+The USSA community has built several great browser-based tools—including [`doooools/vault-print-planner`](https://doooools.github.io/vault-print-planner/), [`vault.romy.io`](https://vault.romy.io/), and [`vault.yanrui.top`](https://vault.yanrui.top). Browser-only planners are ideal when you want instant, zero-install access from any device (and Vault Studio directly builds on `doooools/vault-print-planner`'s MIT-licensed CAD placement data and `meshoptimizer` rendering pipeline).
+
+Because **Vault Studio** runs locally as a **React + Three.js + Python/Flask desktop-style workbench**, it unlocks workflows that browser-only apps cannot easily perform:
+
+| Capability | Browser-Only Planners (`vault-print-planner`, `vault.romy.io`, `vault.yanrui.top`) | **Vault Studio (Local Full-Stack)** |
+| --- | --- | --- |
+| **Setup & Runtime** | Instant in-browser URL (zero install) | Local React + Python/Flask app on `127.0.0.1` (one-click Windows launcher) |
+| **STL Archive Access** | Browser folder picker; constrained by browser memory limits | Direct local indexing of the full ~27 GB / 792-STL USSA archive with persistent geometry caching |
+| **Multi-Printer Fleet Splitting** | Single printer bed at a time | Automatic parallel splitting across mixed printers (e.g., **H2S** `340×320` + **A1** `256×256`), per-plate `⇄` reassignment, and fleet `.3mf` ZIP export |
+| **Bambu Studio Integration & Speed** | Manual STL/3MF download and manual import/profile setup | 1-click native launch (`Open in Bambu Studio` / `Send Plate`) inheriting your installed Bambu Studio machine/process/filament JSON profiles (~470 keys, native speeds, accelerations, volumetric flow) |
+| **Print Plates View & Ordering** | 2D plate list or basic preview | Interactive **3D Bambu-style multi-plate overview** + 2D blueprint, logical build-order sorting (`Plate 01 = Modules`), compact `MaxRects` packing, and custom raised 3D TrueType labels |
+| **Natural-Language Design** | Manual layer-by-layer clicking | Built-in conversational **Vault AI Architect** (Ollama / LM Studio / built-in offline mode) with follow-up refinements |
+| **Drawer Interiors & Guardrails** | Manual parts selection | Interactive peg-hole **Grid Divider Planner** synced live to open 3D drawers + automatic USSA hardware compatibility checks (roofs, handles, casters, wall mounts) |
+
+**When to pick which:**
+- **Pick a browser-only planner** (`vault-print-planner`, `vault.romy.io`, `vault.yanrui.top`) if you want quick online planning with zero local setup.
+- **Pick Vault Studio** if you own the full local USSA STL archive, slice in Bambu Studio (especially across multiple printers like an H2S + A1), and want an end-to-end CAD → Plate → Bambu → Manual workflow.
+
+---
+
 ## Feature Tour
 
 ### 1. Parallel Multi-Printer Plate Splitting & 3D Bambu Plates
