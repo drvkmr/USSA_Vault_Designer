@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vault Studio — 3D USSA VAULT Designer & Multi-Printer Bambu Studio Exporter</title>
+  <meta name="description" content="Local 3D CAD workbench, parallel multi-printer plate planner, AI build architect, and native Bambu Studio .3MF exporter for USSA VAULT modular storage." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E8742F'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='36' fill='%2309090b'%3EV%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111216;
+      --surface-2: #18181b;
+      --border: #27272a;
+      --border-hi: #3f3f46;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --accent: #e8742f;
+      --accent-hi: #f38847;
+      --sky: #38bdf8;
+      --emerald: #34d399;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(1200px 560px at 50% -120px, rgba(232, 116, 47, 0.14), transparent 60%),
+        linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px),
+        var(--bg);
+      background-size: auto, 32px 32px, 32px 32px, auto;
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+    /* Top Nav */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.06em; font-size: 14px; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #d97706);
+      color: #09090b; font-weight: 900; display: grid; place-items: center;
+      box-shadow: 0 6px 20px rgba(232, 116, 47, 0.35);
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 13px; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
+      padding: 9px 15px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); cursor: pointer; transition: .15s ease;
+    }
+    .btn:hover { border-color: var(--border-hi); background: #222226; }
+    .btn-primary {
+      background: var(--accent); border-color: var(--accent); color: #09090b; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(232, 116, 47, 0.28);
+    }
+    .btn-primary:hover { background: var(--accent-hi); border-color: var(--accent-hi); }
+
+    /* Hero */
+    .hero { padding: 64px 0 42px; text-align: center; }
+    .pill-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 18px; }
+    .pill {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(24, 24, 27, 0.85); color: var(--muted);
+    }
+    .pill.accent { border-color: rgba(232, 116, 47, 0.45); background: rgba(232, 116, 47, 0.12); color: #fdb486; }
+    h1 {
+      font-size: clamp(32px, 5vw, 54px); font-weight: 850; letter-spacing: -0.03em; line-height: 1.08;
+      max-width: 860px; margin: 0 auto 16px;
+    }
+    h1 span { color: var(--accent); }
+    .subtitle {
+      font-size: 17px; color: var(--muted); max-width: 720px; margin: 0 auto 28px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 40px; }
+
+    /* Interactive Showcase */
+    .showcase {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+    .tab-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      font-size: 12px; font-weight: 600; padding: 7px 13px; border-radius: 8px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      cursor: pointer; transition: .15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--border-hi); }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #09090b; font-weight: 700; }
+    .shot-caption { font-size: 12px; color: var(--muted); text-align: left; }
+    .shot-frame {
+      position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+      background: #0d0e11; cursor: zoom-in;
+    }
+    .shot-frame img { display: block; width: 100%; height: auto; }
+    .zoom-hint {
+      position: absolute; bottom: 12px; right: 12px; font-size: 11px; font-weight: 600;
+      background: rgba(9, 9, 11, 0.85); color: var(--text); border: 1px solid var(--border-hi);
+      padding: 4px 10px; border-radius: 999px; pointer-events: none;
+    }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .sec-head { margin-bottom: 28px; }
+    .sec-eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 6px;
+    }
+    .sec-head h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .sec-head p { color: var(--muted); font-size: 15px; max-width: 660px; }
+
+    /* Bento Features */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .card:hover { border-color: var(--border-hi); }
+    .card-badge {
+      width: fit-content; font-size: 10px; font-weight: 700; font-family: ui-monospace, monospace;
+      padding: 3px 8px; border-radius: 6px; background: rgba(232, 116, 47, 0.14);
+      border: 1px solid rgba(232, 116, 47, 0.35); color: #fdb486;
+    }
+    .card h3 { font-size: 16px; font-weight: 700; }
+    .card p { font-size: 13.5px; color: var(--muted); }
+
+    /* Multi-printer Highlight Split */
+    .split-panel {
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; align-items: center;
+      background: linear-gradient(135deg, rgba(232, 116, 47, 0.08), rgba(56, 189, 248, 0.06));
+      border: 1px solid var(--border); border-radius: 18px; padding: 24px;
+    }
+    .split-panel img {
+      width: 100%; border-radius: 12px; border: 1px solid var(--border-hi); cursor: zoom-in;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+    }
+    .stat-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    .stat-box {
+      background: rgba(9, 9, 11, 0.7); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .stat-box .k { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-box .v { font-size: 18px; font-weight: 800; font-family: ui-monospace, monospace; margin-top: 2px; }
+    .v.orange { color: var(--accent); }
+    .v.sky { color: var(--sky); }
+
+    /* Printers grid */
+    .printers-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+    .printer-chip {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; font-size: 13px; display: flex; align-items: center; gap: 10px;
+    }
+    .printer-chip span { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); }
+
+    /* Quick Start */
+    .steps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .code-box {
+      position: relative; background: #0d0e12; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; font-size: 12.5px; color: #e4e4e7; overflow-x: auto;
+    }
+    .copy-btn {
+      position: absolute; top: 8px; right: 8px; font-size: 11px; font-weight: 600;
+      padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border-hi);
+      background: var(--surface-2); color: var(--muted); cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--text); }
+    .notice {
+      margin-top: 18px; padding: 14px 18px; border-radius: 12px; font-size: 13px;
+      background: rgba(232, 116, 47, 0.09); border: 1px solid rgba(232, 116, 47, 0.35); color: #fed7aa;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0 44px;
+      font-size: 13px; color: var(--dim);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+    footer a:hover { color: var(--text); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 1320px; width: 100%; background: var(--surface); border: 1px solid var(--border-hi);
+      border-radius: 14px; overflow: hidden; box-shadow: 0 32px 100px rgba(0,0,0,0.85);
+    }
+    .lightbox-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600;
+    }
+    .lightbox-close {
+      background: var(--surface-2); border: 1px solid var(--border-hi); color: var(--text);
+      padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;
+    }
+    .lightbox-inner img { width: 100%; display: block; max-height: 82vh; object-fit: contain; background: #09090b; }
+
+    @media (max-width: 920px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .split-panel { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-mark">V</span>
+        <span>VAULT STUDIO</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#gallery">Workbench</a>
+        <a href="#features">Features</a>
+        <a href="#multi-printer">Multi-Printer Split</a>
+        <a href="#printers">Printers</a>
+        <a href="#quickstart">Quick Start</a>
+      </nav>
+      <a class="btn btn-primary" href="https://github.com/drvkmr/USSA_Vault_Designer" target="_blank" rel="noopener">
+        View on GitHub →
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill-row">
+        <span class="pill accent">USSA VAULT Configurator</span>
+        <span class="pill">Three.js + meshoptimizer</span>
+        <span class="pill">Multi-Printer Parallel Split</span>
+        <span class="pill">Native Bambu Studio .3MF</span>
+      </div>
+      <h1>Design <span>USSA VAULT</span> storage in 3D, split across printers & export straight to Bambu Studio.</h1>
+      <p class="subtitle">
+        A local full-stack configurator built directly on your own USSA Vault STL archive — featuring kinematic drawers &amp; dividers, a conversational AI Architect, bed-aware parallel plate nesting across multiple printers, and full-profile <code>.3mf</code> launch.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#quickstart">Get Started Locally</a>
+        <a class="btn" href="https://github.com/drvkmr/USSA_Vault_Designer" target="_blank" rel="noopener">drvkmr/USSA_Vault_Designer</a>
+      </div>
+
+      <div id="gallery" class="showcase">
+        <div class="tab-bar">
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" data-img="images/hero-design-3d.png" data-title="3D CAD Workbench — S/M/L/XL stacks, animated drawers & 3D Grid Dividers">3D Workbench</button>
+            <button class="tab-btn" data-img="images/multi-printer-plates.png" data-title="Multi-Printer Print Plates — Automatic Bambu Lab H2S (340×320) + A1 (256×256) parallel split">H2S + A1 Print Plates</button>
+            <button class="tab-btn" data-img="images/ai-architect.png" data-title="Vault AI Architect — Natural-language build generator with live 3D updates">AI Architect</button>
+            <button class="tab-btn" data-img="images/divider-planner.png" data-title="Visual Grid Divider Planner — Exact peg-hole grid synced live to the 3D drawer interior">Divider Planner</button>
+            <button class="tab-btn" data-img="images/assembly-bom.png" data-title="Build-Aware Assembly Guide & BOM — Interactive steps paired with official manual pages">Assembly &amp; BOM</button>
+          </div>
+          <div class="shot-caption" id="shotCaption">
+            3D CAD Workbench — S/M/L/XL stacks, animated drawers &amp; 3D Grid Dividers
+          </div>
+        </div>
+        <div class="shot-frame" id="shotFrame" title="Click to expand">
+          <img id="shotImg" src="images/hero-design-3d.png" alt="Vault Studio 3D CAD Workbench" />
+          <span class="zoom-hint">Click to zoom</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Capabilities</div>
+        <h2>Everything needed from idea to sliced Bambu Studio plates</h2>
+        <p>Built from the ground up against USSA's 792-part STL archive to eliminate manual STL hunting, plate overlaps, missing bolts, and slow default slicer profiles.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-badge">THREE.JS + MESHOPT</span>
+          <h3>Real-Time STL 3D Workbench</h3>
+          <p>Web-worker <code>meshoptimizer</code> simplification caches smooth parts locally in IndexedDB with <strong>Plain</strong>, <strong>Ink</strong>, and <strong>Halftone</strong> modes plus double-click drawer &amp; Sustainer kinematics.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">MAXRECTS FLEET</span>
+          <h3>Multi-Printer Parallel Split</h3>
+          <p>Enable <strong>H2S + A1</strong> (or any fleet) to automatically pin oversized shells to larger beds while balancing compatible drawers, dividers &amp; hardware across beds to slash print time.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">NATIVE .3MF ENGINE</span>
+          <h3>Full-Profile Bambu Studio Export</h3>
+          <p>Inherits your local Bambu Studio machine/process/filament JSONs (200–350 mm/s speeds, 10k mm/s² accel, grid infill) and embeds 2-color raised TrueType labels ready to slice.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">LOCAL AI</span>
+          <h3>Conversational AI Architect</h3>
+          <p>Describe under-desk clearance, rolling carts, items, and colors in plain English using Ollama, LM Studio, or the built-in offline Vault rule engine.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">USSA RULES</span>
+          <h3>Strict Hardware Compatibility</h3>
+          <p>Prevents mismatched parts automatically — Top Carry Handles scope cleanly to Gridfinity Roofs, Sealed Dividers scope to L/XL, and Under-Table/Wall Mount/Wheels stay conflict-free.</p>
+        </div>
+        <div class="card">
+          <span class="card-badge">BOM &amp; MANUAL</span>
+          <h3>Exact Bolts, Rods &amp; Checklists</h3>
+          <p>Calculates exact M4/M6 screws, heat-set inserts, 6205ZZ bearings, M8 casters, and custom M16 rod cut lengths paired with build-filtered official manual diagrams.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="multi-printer">
+      <div class="split-panel">
+        <div>
+          <div class="sec-eyebrow">Parallel Printing</div>
+          <h2 style="font-size:26px; font-weight:800; margin-bottom:10px;">Split big builds across H2S + A1 automatically</h2>
+          <p style="color:var(--muted); font-size:14px;">
+            Oversized L/XL shells stay on your <strong>Bambu Lab H2S (340×320 mm)</strong> while compatible drawer boxes, facades, dividers, locks, and labels balance onto your <strong>Bambu Lab A1 (256×256 mm)</strong>. Inspect both printer bed sections in 3D, move individual plates between printers, or launch dedicated per-printer <code>.3mf</code> projects straight into Bambu Studio.
+          </p>
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="k">Bambu Lab H2S</div>
+              <div class="v orange">340 × 320 mm</div>
+            </div>
+            <div class="stat-box">
+              <div class="k">Bambu Lab A1</div>
+              <div class="v sky">256 × 256 mm</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <img src="images/multi-printer-plates.png" alt="Multi-printer split view showing H2S and A1 3D plates" onclick="openLightbox('images/multi-printer-plates.png', 'Multi-Printer Parallel Print Plates — Bambu Lab H2S + A1')" />
+        </div>
+      </div>
+    </section>
+
+    <section id="printers">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Bed Profiles</div>
+        <h2>Supported Printers &amp; Custom Beds</h2>
+        <p>Auto-rotates parts up to 180° to fit tight beds, avoids X1C/P1S cutter exclusion zones, and swaps pre-split <code>Part 1 / Part 2</code> files when needed.</p>
+      </div>
+      <div class="printers-grid">
+        <div class="printer-chip"><strong>Bambu Lab H2S</strong><span>340×320×340</span></div>
+        <div class="printer-chip"><strong>Bambu Lab H2D</strong><span>350×320×325</span></div>
+        <div class="printer-chip"><strong>Bambu Lab X1C / X1E</strong><span>256×256×256</span></div>
+        <div class="printer-chip"><strong>Bambu Lab P1S / P1P</strong><span>256×256×256</span></div>
+        <div class="printer-chip"><strong>Bambu Lab A1</strong><span>256×256×256</span></div>
+        <div class="printer-chip"><strong>Bambu Lab A1 mini</strong><span>180×180×180</span></div>
+        <div class="printer-chip"><strong>Prusa XL</strong><span>360×360×360</span></div>
+        <div class="printer-chip"><strong>Voron 2.4 350</strong><span>350×350×330</span></div>
+        <div class="printer-chip"><strong>Custom Bed</strong><span>Editable mm</span></div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Local Setup</div>
+        <h2>Run Vault Studio in 2 minutes</h2>
+        <p>Runs completely offline on your machine so it can read multi-gigabyte USSA STLs directly from disk without browser upload limits.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="card">
+          <h3>1. Clone &amp; Install Backend</h3>
+          <div class="code-box">
+            <button class="copy-btn" data-copy="git clone https://github.com/drvkmr/USSA_Vault_Designer.git&#10;cd USSA_Vault_Designer&#10;pip install -r server/requirements.txt">Copy</button>
+<pre>git clone https://github.com/drvkmr/USSA_Vault_Designer.git
+cd USSA_Vault_Designer
+pip install -r server/requirements.txt</pre>
+          </div>
+        </div>
+        <div class="card">
+          <h3>2. Build Frontend &amp; Launch</h3>
+          <div class="code-box">
+            <button class="copy-btn" data-copy="cd frontend && npm install && npm run build && cd ..&#10;.\start-vault-studio.bat">Copy</button>
+<pre>cd frontend &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; cd ..
+.\start-vault-studio.bat</pre>
+          </div>
+        </div>
+      </div>
+      <div class="notice">
+        <strong>Note on STL Assets:</strong> Official USSA VAULT STL files and PDF instructions are copyrighted by USSA and are <strong>not</strong> bundled in this repository. Vault Studio automatically discovers your archive under <code>~/Downloads</code>, or you can point <code>VAULT_ARCHIVE_ROOT</code> / <code>cache/config.json</code> to your local folder.
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <strong>Vault Studio</strong> · MIT Licensed · Inspired by <a href="https://github.com/doooools/vault-print-planner" target="_blank" rel="noopener">doooools/vault-print-planner</a>
+      </div>
+      <div>
+        <a href="https://github.com/drvkmr/USSA_Vault_Designer" target="_blank" rel="noopener">GitHub Repo</a> ·
+        <a href="https://github.com/drvkmr/USSA_Vault_Designer/blob/main/THIRD_PARTY_LICENSES.md" target="_blank" rel="noopener">Third-Party Licenses</a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <div class="lightbox-head">
+        <span id="lbTitle">Preview</span>
+        <button class="lightbox-close" id="lbClose">Close (Esc)</button>
+      </div>
+      <img id="lbImg" src="" alt="Expanded view" />
+    </div>
+  </div>
+
+  <script>
+    const shotImg = document.getElementById('shotImg');
+    const shotCaption = document.getElementById('shotCaption');
+    const tabs = document.querySelectorAll('.tab-btn');
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabs.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        shotImg.src = btn.dataset.img;
+        shotCaption.textContent = btn.dataset.title;
+      });
+    });
+
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbTitle = document.getElementById('lbTitle');
+    function openLightbox(src, title) {
+      lbImg.src = src;
+      lbTitle.textContent = title || 'Preview';
+      lb.classList.add('open');
+    }
+    window.openLightbox = openLightbox;
+    document.getElementById('shotFrame').addEventListener('click', () => {
+      openLightbox(shotImg.src, shotCaption.textContent);
+    });
+    document.getElementById('lbClose').addEventListener('click', () => lb.classList.remove('open'));
+    lb.addEventListener('click', (e) => { if (e.target === lb) lb.classList.remove('open'); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        navigator.clipboard.writeText(btn.dataset.copy).then(() => {
+          const prev = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => (btn.textContent = prev), 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
