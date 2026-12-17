@@ -1,0 +1,23 @@
+# Runtime caches, generated exports, and Python bytecode
+cache/
+exports/
+server/__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Frontend dependencies & build artifacts
+frontend/node_modules/
+frontend/dist/
+
+# Environment & local secrets
+.env
+.env.*
+
+# User-supplied CAD/print assets (not distributed in repo)
+*.3mf
+*.stl
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
